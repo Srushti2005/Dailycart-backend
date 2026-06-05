@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>DailyCart Authentication</title>
+<style>
+body{
+  font-family: Arial;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  background: linear-gradient(135deg,#7c3aed,#5b21b6);
+}
+
+.container{
+  background:white;
+  width:350px;
+  padding:30px;
+  border-radius:12px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h2{
+  text-align:center;
+  margin-bottom:20px;
+}
+
+input{
+  width:100%;
+  padding:10px;
+  margin:8px 0;
+}
+
+button{
+  width:100%;
+  padding:10px;
+  background:#7c3aed;
+  color:white;
+  border:none;
+  margin-top:8px;
+  cursor:pointer;
+}
+
+.switch{
+  text-align:center;
+  margin-top:10px;
+  cursor:pointer;
+  color:#7c3aed;
+  font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2 id="title">Login</h2>
+
+<div id="loginBox">
+  <input type="email" id="loginEmail" placeholder="Email">
+  <input type="password" id="loginPassword" placeholder="Password">
+  <button onclick="login()">Login</button>
+</div>
+
+<div id="signupBox" style="display:none;">
+  <input type="email" id="signupEmail" placeholder="Email">
+  <button onclick="sendOTP()">Send OTP</button>
+
+  <input type="text" id="otp" placeholder="Enter OTP">
+  <input type="password" id="signupPassword" placeholder="Create Password">
+  <button onclick="verifyOTP()">Verify & Signup</button>
+</div>
+
+<div id="adminBox" style="display:none;">
+  <input type="text" id="adminUser" placeholder="Admin Username">
+  <input type="password" id="adminPass" placeholder="Admin Password">
+  <button onclick="adminLogin()">Admin Login</button>
+</div>
+
+<div class="switch" onclick="showSignup()">Create Account</div>
+<div class="switch" onclick="showLogin()">Back to Login</div>
+<div class="switch" onclick="showAdmin()">Admin Login</div>
+
+</div>
+
+<script>
+
+function showSignup(){
+  document.getElementById("loginBox").style.display="none";
+  document.getElementById("adminBox").style.display="none";
+  document.getElementById("signupBox").style.display="block";
+  document.getElementById("title").innerText="Signup";
+}
+
+function showLogin(){
+  document.getElementById("signupBox").style.display="none";
+  document.getElementById("adminBox").style.display="none";
+  document.getElementById("loginBox").style.display="block";
+  document.getElementById("title").innerText="Login";
+}
+
+function showAdmin(){
+  document.getElementById("loginBox").style.display="none";
+  document.getElementById("signupBox").style.display="none";
+  document.getElementById("adminBox").style.display="block";
+  document.getElementById("title").innerText="Admin Login";
+}
+
+window.sendOTP = async function(){
+  const email=document.getElementById("signupEmail").value;
+
+  await fetch("http://localhost:5000/send-otp",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({email})
+  });
+
+  alert("OTP Sent!");
+}
+
+</script>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { 
+  getAuth,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBPbfbVslDNBYPlQH7WG38prKLyyuDhU1U",
+  authDomain: "dailycart-8eb5f.firebaseapp.com",
+  projectId: "dailycart-8eb5f"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+// LOGIN FUNCTION
+window.adminLogin = function(){
+
+  const username = document.getElementById("adminUser").value;
+  const password = document.getElementById("adminPass").value;
+
+  if(username === "admin123@gmail.com" && password === "admin12345"){
+
+    localStorage.setItem("adminLoggedIn","true");
+
+    alert("Admin Login Successful");
+
+    window.location.href = "dailycart.html";
+
+  }else{
+    alert("Invalid Admin Credentials");
+  }
+
+}
+
+// AFTER OTP VERIFY → CREATE FIREBASE ACCOUNT
+window.createAccount = async function(email, password) {
+  try {
+    await createUserWithEmailAndPassword(auth, email, password);
+    alert("Account Created Successfully!");
+    window.location.href = "dailycart.html";
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+window.verifyOTP = async function(){
+
+  const email=document.getElementById("signupEmail").value;
+  const otp=document.getElementById("otp").value;
+  const password=document.getElementById("signupPassword").value;
+
+  const res=await fetch("http://localhost:5000/verify-otp",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({email,otp})
+  });
+
+  const data=await res.json();
+
+  if(data.success){
+    alert("OTP Verified!");
+    createAccount(email, password); // Firebase account creation
+  } else {
+    alert("Invalid OTP");
+  }
+}
+
+window.login = async function() {
+
+  const email = document.getElementById("loginEmail").value;
+  const password = document.getElementById("loginPassword").value;
+
+  try {
+
+    await signInWithEmailAndPassword(auth, email, password);
+
+    // Save user login
+    localStorage.setItem("userLoggedIn", "true");
+    localStorage.setItem("userEmail", email);
+
+    // Remove admin login if exists
+    localStorage.removeItem("adminLoggedIn");
+
+    alert("Login Successful!");
+
+    window.location.href = "dailycart.html";
+
+  } catch (error) {
+    alert(error.message);
+  }
+
+}
+
+</script>
+
+</body>
+</html>

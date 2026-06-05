@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Dailycart Cafe</title>
+<style>
+body{
+  font-family: Arial;
+  background:#f4f4f4;
+  padding:40px;
+}
+
+h1{
+  margin-bottom:30px;
+}
+
+.products{
+  display:flex;
+  gap:30px;
+}
+
+.product{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  width:200px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.product img{
+  width:150px;
+  height:150px;
+  object-fit:cover;
+}
+
+button{
+  margin-top:10px;
+  padding:8px 15px;
+  background:#6d28d9;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Dailycart Cafe</h1>
+
+<div class="products">
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-4537-4537,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/e7b9e737-843c-4170-b58f-0f7164dc7137/250-ml-Cold-Coffee.jpg">
+    <h3>250 ml Cold Coffee</h3>
+    <p>₹69</p>
+    <button onclick="addToCart('250 ml Cold Coffee',69)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-4672-4672,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/d8f71717-97d2-4569-8db3-0c8eb784d32a/Chicken-Classic-Burger.jpeg">
+    <h3>Chicken Classic Burger</h3>
+    <p>₹108</p>
+    <button onclick="addToCart('Chicken Classic Burger',108)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-5539-5539,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/54b3ab8a-53fe-4a3d-87f1-985c312d4745/Tiramisu.jpeg">
+    <h3>Tiramisu</h3>
+    <p>₹115</p>
+    <button onclick="addToCart('Tiramisu',115)">Add to Cart</button>
+  </div>
+</div>
+
+<script>
+function addToCart(name, price) {
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  let existing = cart.find(item => item.name === name);
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({
+      name: name,
+      price: price,
+      quantity: 1   // ✅ ADD THIS
+    });
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert("Added to cart");
+}
+</script>
+
+</body>
+</html>

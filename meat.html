@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Meat, Fish & Eggs</title>
+<style>
+body{
+  font-family: Arial;
+  background:#f4f4f4;
+  padding:40px;
+}
+
+h1{
+  margin-bottom:30px;
+}
+
+.products{
+  display:flex;
+  gap:30px;
+}
+
+.product{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  width:200px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.product img{
+  width:150px;
+  height:150px;
+  object-fit:cover;
+}
+
+button{
+  margin-top:10px;
+  padding:8px 15px;
+  background:#6d28d9;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Meat, Fish & Eggs </h1>
+
+<div class="products">
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1500-1500,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/1a8f51d3-dccd-4102-8453-e87d276fa194/Relish-Chicken-Breast-Boneless-Energy-165-kcal-Protein-23-g-100-g.jpeg">
+    <h3>Relish Chicken Breast Boneless | Energy - 165 kcal | Protein - 23 g / 100 g</h3>
+    <p>₹260</p>
+    <button onclick="addToCart('Relish Chicken Breast Boneless | Energy - 165 kcal | Protein - 23 g / 100 g',260)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1024-1024,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/69344bbe-68d2-4661-b486-958185a1c960/Fresh-White-Eggs.png">
+    <h3>Fresh White Eggs</h3>
+    <p>₹45</p>
+    <button onclick="addToCart('Fresh White Eggs',45)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1500-1500,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/09ef0e33-f451-4ab8-84f8-5c88ec62608c/Relish-Mackerel-Bangda-Whole-And-Cleaned-Energy-210-kcal-Protein-20-g-100-g.jpeg">
+    <h3>Relish Mackerel / Bangda Whole And Cleaned|Energy - 210 kcal | Protein - 20 g / 100 g</h3>
+    <p>₹290</p>
+    <button onclick="addToCart('Relish Mackerel / Bangda Whole And Cleaned|Energy - 210 kcal | Protein - 20 g / 100 g',290)">Add to Cart</button>
+  </div>
+
+</div>
+
+<script>
+function addToCart(name, price) {
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  let existing = cart.find(item => item.name === name);
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({
+      name: name,
+      price: price,
+      quantity: 1   // ✅ ADD THIS
+    });
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert("Added to cart");
+}
+</script>
+
+</body>
+</html>

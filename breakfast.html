@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Breakfast & Sauces</title>
+<style>
+body{
+  font-family: Arial;
+  background:#f4f4f4;
+  padding:40px;
+}
+
+h1{
+  margin-bottom:30px;
+}
+
+.products{
+  display:flex;
+  gap:30px;
+}
+
+.product{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  width:200px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.product img{
+  width:150px;
+  height:150px;
+  object-fit:cover;
+}
+
+button{
+  margin-top:10px;
+  padding:8px 15px;
+  background:#6d28d9;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Breakfast & Sauces</h1>
+
+<div class="products">
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-2400-2400,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/d93676d5-214f-4141-98e2-e767ba6cfb07/Kellogg-s-Original-Corn-Flakes.jpeg">
+    <h3>Kellogg's Original Corn Flakes</h3>
+    <p>₹77</p>
+    <button onclick="addToCart('Breakfast & Sauces',77)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/d21ae0fa-955e-462d-9f87-0f8b9e17e96c/Del-Monte-Classic-Blend-Tomato-Ketchup.jpeg">
+    <h3>Del Monte Classic Blend Tomato Ketchup</h3>
+    <p>₹59</p>
+    <button onclick="addToCart('Del Monte Classic Blend Tomato Ketchup',59)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/7a6a1ca4-38b9-47a0-b8d9-31c5b2b11a00/Kellogg-s-Multigrain-Chocos-Fills-Double-Chocolaty.jpeg">
+    <h3>Kellogg's Multigrain Chocos Fills Double Chocolaty</h3>
+    <p>₹154</p>
+    <button onclick="addToCart('Kelloggs Multigrain Chocos Fills Double Chocolaty ', 154)">Add to Cart</button>
+  </div>
+
+</div>
+
+<script>
+function addToCart(name, price) {
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  let existing = cart.find(item => item.name === name);
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({
+      name: name,
+      price: price,
+      quantity: 1   // ✅ ADD THIS
+    });
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert("Added to cart");
+}
+</script>
+
+</body>
+</html>

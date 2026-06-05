@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Ice Creams</title>
+<style>
+body{
+  font-family: Arial;
+  background:#f4f4f4;
+  padding:40px;
+}
+
+h1{
+  margin-bottom:30px;
+}
+
+.products{
+  display:flex;
+  gap:30px;
+}
+
+.product{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  width:200px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.product img{
+  width:150px;
+  height:150px;
+  object-fit:cover;
+}
+
+button{
+  margin-top:10px;
+  padding:8px 15px;
+  background:#6d28d9;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Ice Creams</h1>
+
+<div class="products">
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/a247dae6-3b29-49df-9536-5d5fc1297359/Amul-Chocolate-Brownie-Ice-Cream-Tub-Rich-Creamy.jpeg">
+    <h3>Amul Chocolate Brownie Ice Cream Tub</h3>
+    <p>₹180</p>
+    <button onclick="addToCart('Amul Chocolate Brownie Ice Cream Tub',180)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1000-1000,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/710933a9-0abb-4abc-8af9-b87627e268be/Baskin-Robbins-Mississippi-Mud-Ice-Cream-Cup.jpeg">
+    <h3>Baskin Robbins Mississippi Mud Ice Cream Cup</h3>
+    <p>₹85</p>
+    <button onclick="addToCart('Baskin Robbins Mississippi Mud Ice Cream Cup',85)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/e9270e81-1f88-4879-9757-e2eb5e161b7a/Hocco-Hazelnut-Mudslide-Ice-Cream-Cone-Creamy-Indulgent.jpeg">
+    <h3>Hocco Hazelnut Mudslide Ice Cream Cone</h3>
+    <p>₹69</p>
+    <button onclick="addToCart('Hocco Hazelnut Mudslide Ice Cream Cone',69)">Add to Cart</button>
+  </div>
+
+</div>
+
+<script>
+function addToCart(name, price) {
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  let existing = cart.find(item => item.name === name);
+
+  if (existing) {
+    existing.quantity += 1;
+  } else {
+    cart.push({
+      name: name,
+      price: price,
+      quantity: 1   // ✅ ADD THIS
+    });
+  }
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+  alert("Added to cart");
+}
+</script>
+
+</body>
+</html>

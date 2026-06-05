@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Packaged Foods</title>
+<style>
+body{
+  font-family: Arial;
+  background:#f4f4f4;
+  padding:40px;
+}
+
+h1{
+  margin-bottom:30px;
+}
+
+.products{
+  display:flex;
+  gap:30px;
+}
+
+.product{
+  background:white;
+  padding:20px;
+  border-radius:10px;
+  width:200px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  text-align:center;
+}
+
+.product img{
+  width:150px;
+  height:150px;
+  object-fit:cover;
+}
+
+button{
+  margin-top:10px;
+  padding:8px 15px;
+  background:#6d28d9;
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Packaged Foods</h1>
+
+<div class="products">
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/5dc3d814-18af-4d72-b2de-651e2058311c/MAGGI-2-Minute-Instant-Noodles-Masala-Noodles-Made-With-Quality-Spices.jpeg">
+    <h3>MAGGI 2-Minute Instant Noodles </h3>
+    <p>₹58</p>
+    <button onclick="addToCart('MAGGI 2-Minute Instant Noodles',58)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/1645ee92-6e31-41dd-bf5e-96803a7f0f63/MTR-Instant-Gulab-Jamun-Mix-Dessert-Mix.jpeg">
+    <h3>MTR Instant Gulab Jamun Mix </h3>
+    <p>₹130</p>
+    <button onclick="addToCart('MTR Instant Gulab Jamun Mix ',130)">Add to Cart</button>
+  </div>
+
+  <div class="product">
+    <img src="https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1500-1500,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/d461c3f9-d73a-4f3d-a507-7235107ea852/MTR-Rava-Idli-Instant-Mix.jpg">
+    <h3>MTR Rava Idli Instant Mix</h3>
+    <p>₹120</p>
+    <button onclick="addToCart('MTR Rava Idli Instant Mix',120)">Add to Cart</button>
+  </div>
+
+</div>
+
+<script>
+function addToCart(name, price){
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  cart.push({
+    name: name,
+    price: price
+  });
+
+  localStorage.setItem("cart", JSON.stringify(cart));
+
+  alert("Added to Cart");
+}
+</script>
+
+</body>
+</html>

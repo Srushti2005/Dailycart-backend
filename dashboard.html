@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family: Cambria, serif;
+}
+
+body{
+  background:#f4f4f4;
+}
+
+/* Top Header */
+.header{
+  background:linear-gradient(90deg,#7c3aed,#6d28d9);
+  color:white;
+  padding:20px 0;
+  text-align:center;
+  font-size:28px;
+  font-weight:bold;
+}
+
+/* Main Container (CENTERED) */
+.main-container{
+  max-width:1200px;
+  margin:60px auto;   /* This centers everything */
+  padding:0 20px;     /* Space on left & right */
+}
+
+/* Page Title */
+.page-title{
+  font-size:36px;
+  margin-bottom:40px;
+}
+
+/* Stats Section */
+.stats{
+  display:flex;
+  gap:30px;
+  flex-wrap:wrap;
+  margin-bottom:50px;
+}
+
+.card{
+  flex:1;
+  min-width:250px;
+  background:white;
+  padding:40px 20px;
+  border-radius:15px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.08);
+  text-align:center;
+}
+
+.card h2{
+  font-size:40px;
+  color:#6d28d9;
+  margin-bottom:10px;
+}
+
+/* Orders Section */
+.orders-title{
+  font-size:24px;
+  margin-bottom:20px;
+}
+
+.order-card{
+  background:white;
+  padding:20px;
+  border-radius:12px;
+  margin-bottom:15px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.05);
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  Admin Dashboard
+</div>
+
+<div class="main-container">
+
+  <div class="stats">
+    <div class="card">
+      <h2 id="totalOrders">0</h2>
+      <p>Total Orders</p>
+    </div>
+
+    <div class="card">
+      <h2 id="totalRevenue">₹0</h2>
+      <p>Total Revenue</p>
+    </div>
+
+    <div class="card">
+      <h2 id="totalCustomers">0</h2>
+      <p>Total Customers</p>
+    </div>
+  </div>
+
+  <div class="orders-title">All Orders</div>
+  <div id="ordersContainer"></div>
+
+</div>
+
+<script>
+
+async function loadOrders(){
+  try{
+    const res = await fetch("http://localhost:5000/orders");
+    const orders = await res.json();
+
+    const container = document.getElementById("ordersContainer");
+    container.innerHTML = "";
+
+    let totalRevenue = 0;
+    let customers = new Set();
+
+    orders.forEach(order => {
+
+      totalRevenue += Number(order.total_amount) || 0;
+      customers.add(order.customer_email);
+  
+
+      // 🔥 Parse products (items column is JSON)
+      let productsHTML = "";
+
+      if(order.items){
+        order.items.forEach(item => {
+          productsHTML += `
+            <li>${item.name} (x${item.quantity}) - ₹${item.price}</li>
+          `;
+        });
+      }
+
+      container.innerHTML += `
+        <div class="order-card">
+          <p><strong>Order ID:</strong> ${order.id}</p>
+          <p><strong>Email:</strong> ${order.customer_email}</p>
+          <p><strong>Name:</strong> ${order.customer_name || "-"}</p>
+          <p><strong>Phone:</strong> ${order.phone || "-"}</p>
+          <p><strong>Address:</strong> ${order.address || "-"}</p>
+          <p><strong>Total:</strong> ₹${order.total_amount}</p>
+          <p>
+  <strong>Status:</strong> 
+  <select onchange="updateStatus(${order.id}, this.value)">
+    <option value="Pending" ${order.status === "Pending" ? "selected" : ""}>Pending</option>
+    <option value="On the Way" ${order.status === "On the Way" ? "selected" : ""}>On the Way</option>
+    <option value="Delivered" ${order.status === "Delivered" ? "selected" : ""}>Delivered</option>
+    <option value="Cancelled" ${order.status === "Cancelled" ? "selected" : ""}>Cancelled</option>
+  </select>
+</p>
+          <p><strong>Date:</strong> ${new Date(order.created_at).toLocaleString()}</p>
+
+          <strong>Products Ordered:</strong>
+          <ul>${productsHTML}</ul>
+        </div>
+      `;
+    });
+
+    document.getElementById("totalOrders").innerText = orders.length;
+    document.getElementById("totalRevenue").innerText = "₹" + totalRevenue;
+    document.getElementById("totalCustomers").innerText = customers.size;
+
+  }catch(error){
+    console.error("Error loading orders:", error);
+  }
+}
+
+loadOrders();
+
+async function updateStatus(orderId, newStatus){
+  try{
+    await fetch(`http://localhost:5000/update-order-status/${orderId}`,{
+      method:"PUT",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({ status:newStatus })
+    });
+
+    loadOrders(); // reload dashboard
+  }catch(err){
+    console.error("Status update failed",err);
+  }
+}
+
+async function updateStatus(id, newStatus){
+
+  await fetch(`http://localhost:5000/update-order-status/${id}`,{
+    method:"PUT",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({ status: newStatus })
+  });
+
+  loadOrders(); // refresh dashboard
+}
+</script>
+</body>
+</html>

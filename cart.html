@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Cart</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: #f7f7f7;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          background: white;
+          padding: 15px;
+          margin-bottom: 15px;
+          border-radius: 10px;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .item-info {
+          flex: 1;
+        }
+
+        .quantity {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          min-width: 100px;
+          justify-content: center;
+        }
+
+
+        .quantity button {
+            width: 30px;
+            height: 30px;
+            border: none;
+            background: #afaa4c;
+            color: white;
+            font-size: 18px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .remove-btn {
+            background: rgb(70, 13, 89);
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-left: 20px;
+        }
+
+        .total-box {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .suggestions {
+            margin-top: 40px;
+        }
+
+        .suggestion-item {
+            display: inline-block;
+            background: white;
+            padding: 15px;
+            margin: 10px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+        }
+
+        .suggestion-item button {
+            margin-top: 10px;
+            padding: 5px 10px;
+            background: #ff4d4d;
+            border: none;
+            color: white;
+            border-radius: 5px;
+        }
+
+        .modal{
+            display:none;
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            background:rgba(0,0,0,0.5);
+            justify-content:center;
+            align-items:center;
+        }
+
+        .modal-content{
+          background:white;
+          padding:18px;
+          border-radius:12px;
+          width:380px;              /* smaller width */
+          max-height:90vh;          /* limits height */
+          overflow-y:auto;          /* makes it scrollable */
+        }
+        
+    </style>
+</head>
+<body>
+
+<h1>Your Cart </h1>
+
+<div style="background:white;padding:15px;margin-bottom:20px;border-radius:10px;">
+    <h3>🎯 Set Your Budget</h3>
+    <input type="number" id="budgetInput" placeholder="Enter your budget (₹)"
+        style="padding:8px;width:200px;border-radius:6px;border:1px solid #ccc;">
+    <button onclick="checkBudget()" style="padding:8px 12px;">Check</button>
+    <p id="budgetMessage" style="margin-top:10px;font-weight:bold;"></p>
+</div>
+
+<div id="cart-items"></div>
+
+<div class="total-box">
+    <h2 id="total"></h2>
+    <button onclick="openOrderModal()">Proceed to Payment</button>
+</div>
+
+<div class="suggestions">
+    <h2>You may also like </h2>
+    <div id="suggestions-box"></div>
+</div>
+
+<script>
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function saveCart() {
+    localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+function renderCart() {
+    let container = document.getElementById("cart-items");
+    container.innerHTML = "";
+    let total = 0;
+
+    cart.forEach((item, index) => {
+        total += item.price * (item.quantity || 1);
+
+        container.innerHTML += `
+            <div class="cart-item">
+                <div class="item-info">
+                    <h3>${item.name}</h3>
+                    <p>₹${item.price}</p>
+                </div>
+
+                <div class="quantity">
+                    <button onclick="changeQty(${index}, -1)">-</button>
+                    <span>${item.quantity || 1}</span>
+                    <button onclick="changeQty(${index}, 1)">+</button>
+                </div>
+
+                <button class="remove-btn" onclick="removeItem(${index})">Remove</button>
+            </div>
+        `;
+    });
+
+    document.getElementById("total").innerText = "Total: ₹" + total;
+}
+
+
+function checkBudget() {
+    let budgetValue = document.getElementById("budgetInput").value;
+    let budget = Number(budgetValue);
+
+    let total = cart.reduce((sum, item) => {
+        return sum + (Number(item.price) * Number(item.quantity || 1));
+    }, 0);
+
+    let message = document.getElementById("budgetMessage");
+
+    if (!budgetValue || isNaN(budget)) {
+        message.innerText = "⚠ Please enter a valid budget!";
+        message.style.color = "red";
+        return;
+    }
+
+    if (total > budget) {
+        message.innerText = "❌ Budget exceeded by ₹" + (total - budget);
+        message.style.color = "red";
+    } else {
+        message.innerText = "✅ Within budget! Remaining ₹" + (budget - total);
+        message.style.color = "green";
+    }
+}
+
+function changeQty(index, change) {
+    cart[index].quantity += change;
+
+    if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+    }
+
+    saveCart();
+    renderCart();
+}
+
+function removeItem(index) {
+    cart.splice(index, 1);
+    saveCart();
+    renderCart();
+}
+
+renderCart();
+checkBudget();
+
+/* 🤖 AI Suggestions (Simple Logic) */
+
+let suggestions = [
+    {
+        name: "Amul Butter",
+        price: 55,
+        image: "https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/e15c0b10-0367-4675-a5ab-6da2abf9bee1/Amul-Salted-Butter.jpeg"
+    },
+    {
+        name: "Aashirvaad Atta",
+        price: 60,
+        image: "https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/74ab1216-6c34-42bb-9165-a2194bfd78da/Aashirvaad-Atta-Superior-MP-Whole-Wheat-No-Maida-Pouch.jpeg"
+    },
+    {
+        name: "Maggi Noodles",
+        price: 13,
+        image: "https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/15f261fb-9f50-4c3c-9501-837cc38a0e4b/MAGGI-2-Minute-Instant-Noodles-Masala-Noodles-Made-With-Quality-Spices.jpeg"
+    },
+    {
+        name: "Tata Salt",
+        price: 23,
+        image: "https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1200-1200,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/1c70221b-4440-4d55-87e7-46fcce72fefd/Tata-Salt-Free-Flowing-and-Iodized-Namak-Vacuum-Evaporated-Salt-in-Fresh.jpeg"
+    },
+    {
+        name: "Wheat Bread",
+        price: 48,
+        image: "https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1000-1000,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/ca8307bf-565f-4d0a-a87c-ecef667c565e/Britannia-100-Whole-Wheat-Bread-No-Maida-.jpeg"
+    },
+    {
+        name: "Amul Milk",
+        price: 28,
+        image: "https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-1500-1500,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/74226ac6-b295-4a42-89d3-93ad2d2c14c8/Amul-Moti-Toned-Milk-90-Days-Shelf-life.jpeg"
+    },
+    {
+        name: "Kissan Mixed Fruit Jam",
+        price: 73,
+        image: "https://cdn.zeptonow.com/production/ik-seo/tr:w-470,ar-2000-2000,pr-true,f-auto,,q-40,dpr-2/cms/product_variant/8522e705-a615-4fa4-99c7-6ef237c532eb/Kissan-Mixed-Fruit-Jam.jpeg"
+    }
+];
+
+function renderSuggestions() {
+    let box = document.getElementById("suggestions-box");
+    box.innerHTML = "";
+
+    suggestions.forEach(item => {
+        box.innerHTML += `
+            <div class="suggestion-item">
+                <img src="${item.image}" 
+                     style="width:100px;height:100px;object-fit:cover;border-radius:8px;">
+                <h4>${item.name}</h4>
+                <p>₹${item.price}</p>
+                <button onclick='addSuggestion(${JSON.stringify(item)})'>Add</button>
+            </div>
+        `;
+    });
+}
+
+function addSuggestion(item) {
+    let existing = cart.find(p => p.name === item.name);
+
+    if (existing) {
+        existing.quantity += 1;
+    } else {
+        cart.push({ ...item, quantity: 1 });
+    }
+
+    saveCart();
+    renderCart();
+}
+
+renderSuggestions();
+
+</script>
+<!-- ORDER CHECKOUT MODAL -->
+<div id="orderModal" class="modal"><div class="modal-content">
+  <span class="close" onclick="closeModal('orderModal')">&times;</span>
+  <h2>Checkout</h2>
+  <p class="small">Fill details to place order</p>
+  <input id="name" placeholder="Full name" style="width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #ccc">
+  <input id="address" placeholder="Address" style="width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #ccc">
+  <input id="phone" placeholder="Phone" style="width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid #ccc">
+  <div class="summary-row" style="margin-top:6px"><div class="small">Payable</div><div>₹<span id="checkoutTotal">0</span></div></div>
+ 
+  <h3 style="margin-top:10px">Payment Method</h3>
+  <div id="paymentOptions" style="margin-top:8px;display:flex;flex-direction:column;gap:8px">
+    <label><input type="radio" name="payMethod" value="card" checked> 💳 Credit / Debit Card</label>
+    <div id="cardForm" style="padding:8px;border:1px solid #ccc;border-radius:8px;">
+      <input placeholder="Cardholder Name" style="width:100%;padding:8px;margin:6px 0;border-radius:6px;border:1px solid #ccc">
+      <input placeholder="Card Number" maxlength="16" style="width:100%;padding:8px;margin:6px 0;border-radius:6px;border:1px solid #ccc">
+      <div style="display:flex;gap:8px">
+        <input placeholder="Expiry (MM/YY)" style="flex:1;padding:8px;border-radius:6px;border:1px solid #ccc">
+        <input placeholder="CVV" maxlength="3" style="width:80px;padding:8px;border-radius:6px;border:1px solid #ccc">
+      </div>
+    </div>
+
+    <label><input type="radio" name="payMethod" value="upi"> 📱 UPI / QR Payment</label>
+    <div id="upiForm" style="display:none;padding:8px;border:1px solid #ccc;border-radius:8px;text-align:center">
+      <img src="qr.jpg.jpeg" style="width:120px;margin:8px auto;display:block">
+      <button class="btn secondary" type="button">Scan & Pay</button>
+    </div>
+
+    <label><input type="radio" name="payMethod" value="cod"> 💵 Cash on Delivery</label>
+    <div id="codForm" style="display:none;padding:8px;border:1px solid #ccc;border-radius:8px;">
+      <p class="small">You can pay in cash when your order is delivered.</p>
+    </div>
+  </div>
+
+  <h3 style="margin-top:10px;">Packaging Option</h3>
+<label>
+    <input type="checkbox" id="ecoOption" onchange="updatePayable()">
+    🌱 Eco-Friendly Packaging (+₹5)
+</label>
+
+  <button id="placeOrderBtn" class="btn" style="margin-top:10px">Place Order</button>
+
+  <script>
+  // Toggle payment sections
+  document.querySelectorAll('input[name="payMethod"]').forEach(r=>{
+    r.addEventListener('change',()=>{
+      const v=document.querySelector('input[name="payMethod"]:checked').value;
+      document.getElementById('cardForm').style.display=(v==='card')?'block':'none';
+      document.getElementById('upiForm').style.display=(v==='upi')?'block':'none';
+      document.getElementById('codForm').style.display=(v==='cod')?'block':'none';
+    });
+  });
+  </script>
+ 
+</div></div>
+
+<!-- SUCCESS MODAL (animated check) -->
+<div id="successModal" class="modal"><div class="modal-content success-wrap" style="max-width:360px">
+  <div class="check" aria-hidden="true">
+    <svg viewBox="0 0 52 52">
+      <path d="M14 27 L22 34 L38 16" />
+    </svg>
+  </div>
+  <div class="success-text">Order Placed Successfully!</div>
+  <div class="small">Thank you — your order is being processed.</div>
+  <div style="display:flex;gap:8px;margin-top:8px">
+    <button class="btn secondary" onclick="openProfileFromSuccess()">View Order</button>
+    <button class="btn" onclick="closeModal('successModal');goHome()">Back to Home</button>
+  </div>
+</div></div>
+
+<script>
+function openOrderModal(){
+  document.getElementById("orderModal").style.display = "flex";
+  updatePayable();
+}
+
+  let total = cart.reduce((sum, item) => {
+      let price = Number(item.price) || 0;
+      let qty = Number(item.quantity) || 1;
+      return sum + (price * qty);
+  }, 0);
+
+  document.getElementById("checkoutTotal").innerText = total;
+
+  function updatePayable() {
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  let total = cart.reduce((sum, item) => {
+      return sum + (Number(item.price) || 0) * (Number(item.quantity) || 1);
+  }, 0);
+
+  // Check eco packaging
+  let ecoChecked = document.getElementById("ecoOption").checked;
+
+  if (ecoChecked) {
+      total += 5;
+  }
+
+  document.getElementById("checkoutTotal").innerText = total;
+}
+
+  function closeModal(id){
+  document.getElementById(id).style.display = "none";
+}
+
+function goHome(){
+  window.location.href = "dailycart.html"; // change if needed
+}
+
+function openProfileFromSuccess(){
+  window.location.href = "dashboard.html"; // change if needed
+}
+</script>
+
+<script>
+
+async function confirmOrder() {
+
+  let email = localStorage.getItem("userEmail");
+  if (!email) {
+    alert("Please login first");
+    return;
+  }
+
+  let name = document.getElementById("name").value;
+  let phone = document.getElementById("phone").value;
+  let address = document.getElementById("address").value;
+
+  if (!name || !phone || !address) {
+    alert("Please fill all details");
+    return;
+  }
+
+  let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+  if (cart.length === 0) {
+    alert("Cart is empty");
+    return;
+  }
+
+  let total = cart.reduce((sum,item)=>{
+    return sum + (Number(item.price)||0) * (Number(item.quantity)||1);
+  },0);
+
+  if(document.getElementById("ecoOption").checked){
+    total += 5;
+  }
+
+  try {
+
+    const response = await fetch("http://localhost:5000/create-order",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+     body: JSON.stringify({
+     customer_email: email,
+     customer_name: name,
+     phone: phone,
+     address: address,
+     items: cart,   // ✅ FIXED HERE
+     total_amount: total
+})
+    });
+
+    if (!response.ok) {
+      throw new Error("Server error");
+    }
+
+    const data = await response.json();
+
+    alert("Order placed successfully ✅");
+
+    localStorage.removeItem("cart");
+    window.location.href = "dailycart.html";
+
+  } catch (error) {
+    console.error(error);
+    alert("Error placing order ❌ Check server");
+  }
+}
+  // Healthy Cart Analyzer
+let junkItems = ["Maggi", "Cold Drink", "Chips", "Ice cream", "Burger"];
+let junkFound = false;
+
+cart.forEach(item => {
+    junkItems.forEach(junk => {
+        if (item.name.toLowerCase().includes(junk.toLowerCase())) {
+            junkFound = true;
+        }
+    });
+});
+
+if (junkFound) {
+    alert("⚠ Healthy Alert: Your cart contains processed/junk food items. Consider adding fruits or healthy options!");
+}
+
+document.getElementById("placeOrderBtn")
+  .addEventListener("click", confirmOrder);
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Panel - DailyCart</title>
+  <style>
+    body { font-family: Arial; padding: 40px; }
+    input { padding: 8px; margin: 5px; display:block; width:300px; }
+    button { padding: 8px 12px; background:#7c3aed; color:white; border:none; margin-top:10px; }
+  </style>
+</head>
+<body>
+
+<script>
+  // 🔐 Protect Admin Page
+  if(localStorage.getItem("adminLoggedIn") !== "true"){
+    alert("Access Denied!");
+    window.location.href = "auth.html";
+  }
+</script>
+
+<h2>Admin Panel</h2>
+
+<h3>Add Product</h3>
+
+<input type="text" id="name" placeholder="Product Name">
+<input type="number" id="price" placeholder="Price">
+<input type="number" id="old_price" placeholder="Old Price">
+<input type="number" id="discount" placeholder="Discount %">
+<input type="number" id="rating" placeholder="Rating">
+<input type="number" id="rating_count" placeholder="Rating Count">
+<input type="text" id="pack_size" placeholder="Pack Size">
+<input type="text" id="image_url" placeholder="Image URL">
+<input type="number" id="category_id" placeholder="Category ID">
+
+<button onclick="addProduct()">Add Product</button>
+
+<h3>Delete Product</h3>
+<input type="number" id="deleteId" placeholder="Product ID">
+<button onclick="deleteProduct()">Delete Product</button>
+
+<script>
+async function addProduct() {
+
+  const name = document.getElementById("name").value;
+  const price = document.getElementById("price").value;
+  const old_price = document.getElementById("old_price").value;
+  const discount = document.getElementById("discount").value;
+  const rating = document.getElementById("rating").value;
+  const rating_count = document.getElementById("rating_count").value;
+  const pack_size = document.getElementById("pack_size").value;
+  const image_url = document.getElementById("image_url").value;
+  const category_id = document.getElementById("category_id").value;
+
+  await fetch("http://localhost:5000/add-product", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name,
+      price,
+      old_price,
+      discount,
+      rating,
+      rating_count,
+      pack_size,
+      image_url,
+      category_id
+    })
+  });
+
+  alert("Product Added Successfully!");
+}
+
+async function deleteProduct() {
+
+  const id = document.getElementById("deleteId").value;
+
+  await fetch(`http://localhost:5000/delete-product/${id}`, {
+    method: "DELETE"
+  });
+
+  alert("Product Deleted Successfully!");
+}
+</script>
+
+</body>
+</html>
